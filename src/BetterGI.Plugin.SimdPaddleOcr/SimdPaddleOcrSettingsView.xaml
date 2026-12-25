@@ -1,0 +1,75 @@
+<UserControl x:Class="BetterGI.Plugin.SimdPaddleOcr.SimdPaddleOcrSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:BetterGI.Plugin.SimdPaddleOcr"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             d:DataContext="{d:DesignInstance Type=local:SimdPaddleOcrSettingsViewModel}"
+             d:DesignWidth="640"
+             mc:Ignorable="d">
+
+    <!--  插件视图只使用自己声明的资源和应用级主题资源，不依赖插件页的资源  -->
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <!--  设置项说明文字  -->
+        <Style x:Key="SettingDescription"
+               BasedOn="{StaticResource {x:Type TextBlock}}"
+               TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ui:ThemeResource TextFillColorTertiaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <!--  设置项下拉框  -->
+        <Style x:Key="SettingComboBox"
+               BasedOn="{StaticResource {x:Type ComboBox}}"
+               TargetType="ComboBox">
+            <Setter Property="Width" Value="220" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="DisplayMemberPath" Value="Name" />
+            <Setter Property="SelectedValuePath" Value="Value" />
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!--  运行设备  -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                <ui:TextBlock FontTypography="Body" Text="运行设备" />
+                <TextBlock Style="{StaticResource SettingDescription}" Text="“硬件加速”页中的设置对本插件无效。" />
+            </StackPanel>
+            <ComboBox Grid.Column="1"
+                      ItemsSource="{Binding DeviceOptions, Mode=OneWay}"
+                      SelectedValue="{Binding Device, Mode=TwoWay}"
+                      Style="{StaticResource SettingComboBox}" />
+        </Grid>
+
+        <!--  GPU 风险提示  -->
+        <ui:InfoBar Title="GPU 可能导致程序闪退"
+                    Margin="0,12,0,0"
+                    IsClosable="False"
+                    IsOpen="True"
+                    Message="显存不足时推理库可能让整个 BetterGI 崩溃。没有可用的 Vulkan 设备时会改用 CPU。"
+                    Severity="Warning"
+                    Visibility="{Binding IsGpu, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+
+        <!--  CPU 线程数  -->
+        <Grid Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                <ui:TextBlock FontTypography="Body" Text="CPU 线程数" />
+                <TextBlock Style="{StaticResource SettingDescription}" Text="“自动”最快，但占用更高；游戏卡顿时可以调低，识别会变慢。只严格限制文字检测，识别文字时可能短暂使用更多线程。" />
+            </StackPanel>
+            <ComboBox Grid.Column="1"
+                      ItemsSource="{Binding ThreadOptions, Mode=OneWay}"
+                      SelectedValue="{Binding CpuThreads, Mode=TwoWay}"
+                      Style="{StaticResource SettingComboBox}" />
+        </Grid>
+    </StackPanel>
+</UserControl>

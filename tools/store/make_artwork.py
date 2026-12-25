@@ -63,6 +63,8 @@ class Artwork:
 
 # 官方插件的图片参数
 ARTWORKS: dict[str, Artwork] = {
+    "simd_paddle_ocr": Artwork("SimdPaddleOCR", "OCR 模型 · PP-OCRv6 · 纯 C# 推理引擎",
+                               ("#0F766E", "#2563EB"), "ocr", "V6", "SIMD"),
     "ppocr_v5": Artwork("PaddleOCR V5 中文", "OCR 模型 · PP-OCRv5 · 中文、英文、日文",
                         ("#2563EB", "#7C3AED"), "ocr", "V5", "中"),
     "ppocr_v5_latin": Artwork("PaddleOCR V5 拉丁语系", "OCR 模型 · PP-OCRv5 · 法语、德语、西班牙语等",

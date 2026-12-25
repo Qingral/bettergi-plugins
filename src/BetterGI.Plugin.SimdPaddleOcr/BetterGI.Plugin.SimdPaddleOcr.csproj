@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<!-- 插件标识与名称，写入 plugin.json -->
+		<BgiPluginId>simd_paddle_ocr</BgiPluginId>
+		<BgiPluginName>SimdPaddleOCR</BgiPluginName>
+		<Version>1.0.0</Version>
+		<Description>使用纯 C# 推理引擎 SimdPaddleOCR 运行内置的 PP-OCRv6 模型，整图识别更快、CPU 占用更低，可选 GPU（实验性）。</Description>
+		<!-- 插件设置界面使用 XAML -->
+		<UseWPF>true</UseWPF>
+		<!-- 以指针方式把 Mat 的像素交给推理库，避免复制图像 -->
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<!-- 模型来自主程序，不使用 OCR 插件的共享源码 -->
+		<BgiIncludeSharedSource>false</BgiIncludeSharedSource>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- 推理库更新频繁，固定版本；升级前需要重新对比识别结果 -->
+		<PackageReference Include="Sdcb.SimdPaddleOCR" Version="[3.0.0]" />
+		<!-- [ObservableProperty] 的源码生成器不会随主程序工程传递，需要直接引用；运行时使用主程序的程序集 -->
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" ExcludeAssets="runtime" />
+	</ItemGroup>
+
+	<!-- 主程序没有的依赖，程序集放进插件目录 -->
+	<ItemGroup>
+		<BgiPrivatePackage Include="Sdcb.SimdPaddleOCR" />
+		<BgiPrivatePackage Include="Sdcb.SimdPaddleOCR.ModelProvider" />
+	</ItemGroup>
+
+	<!-- 推理库的许可证，按相对路径放进插件目录 -->
+	<ItemGroup>
+		<BgiPluginContent Include="Licenses\*.txt" />
+	</ItemGroup>
+
+</Project>

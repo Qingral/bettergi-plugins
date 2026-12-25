@@ -1,0 +1,6 @@
+{
+  "summary": "用纯 C# 推理引擎运行内置的 PP-OCRv6，整图识别更快、CPU 占用更低。",
+  "categories": [
+    "ocr"
+  ]
+}

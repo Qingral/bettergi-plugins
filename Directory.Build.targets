@@ -44,10 +44,11 @@
 		收集插件目录中的文件：
 		- 工程用 BgiPaddleOcrModel 声明模型目录，用 BgiPaddleOcrFile 声明单个模型文件；
 		- 工程用 BgiAssetsModelFile 声明资源包中的其他模型文件（路径相对资源包的 Assets\Model），放进插件目录的 Models\ 下；
+		- 工程用 BgiPrivatePackage 声明主程序没有的 NuGet 包（包括间接依赖），包中的程序集放进插件目录根；
 		- 工程用 BgiPluginContent 声明自带的资源文件（路径相对工程目录），按同样的相对路径放进插件目录；
 		- store\<插件标识>\ 下有 icon.png、cover.png 时放进插件目录根，供 BetterGI 的“已安装”离线显示。
 	-->
-	<Target Name="BgiCollectPluginFiles" Condition="'$(BgiPluginId)' != ''">
+	<Target Name="BgiCollectPluginFiles" DependsOnTargets="ResolvePackageAssets" Condition="'$(BgiPluginId)' != ''">
 		<PropertyGroup>
 			<_BgiStoreIcon>$(BgiStoreDir)$(BgiPluginId)\icon.png</_BgiStoreIcon>
 			<_BgiStoreCover>$(BgiStoreDir)$(BgiPluginId)\cover.png</_BgiStoreCover>
@@ -58,6 +59,15 @@
 		<Error Condition="'@(BgiAssetsModelFile)' != '' And '$(PkgBetterGI_Assets_Model)' == ''" Text="没有找到 BetterGI.Assets.Model 包，请先还原。" />
 		<Error Condition="'@(BgiAssetsModelFile)' != '' And !Exists('$(BgiAssetsModelSource)%(BgiAssetsModelFile.Identity)')"
 		       Text="资源包中没有模型文件 %(BgiAssetsModelFile.Identity)。" />
+		<!-- 从全部依赖包的运行时程序集中挑出声明的包：先换成以包标识为名的条目，再两次排除得到交集 -->
+		<ItemGroup Condition="'@(BgiPrivatePackage)' != ''">
+			<_BgiPackageAssembly Include="@(RuntimeCopyLocalItems->'%(NuGetPackageId)')" AssemblyPath="%(RuntimeCopyLocalItems.FullPath)" />
+			<_BgiHostPackageAssembly Include="@(_BgiPackageAssembly)" Exclude="@(BgiPrivatePackage)" />
+			<_BgiPrivatePackageAssembly Include="@(_BgiPackageAssembly)" Exclude="@(_BgiHostPackageAssembly)" />
+			<_BgiPrivateAssembly Include="@(_BgiPrivatePackageAssembly->'%(AssemblyPath)')" />
+			<_BgiMissingPrivatePackage Include="@(BgiPrivatePackage)" Exclude="@(_BgiPackageAssembly)" />
+		</ItemGroup>
+		<Error Condition="'@(_BgiMissingPrivatePackage)' != ''" Text="没有找到私有依赖包的程序集：@(_BgiMissingPrivatePackage)。" />
 		<ItemGroup>
 			<!-- 没有声明模型时批处理会生成一个空的条目，会把资源包根目录的文件都带进来，需要条件跳过 -->
 			<_BgiModelFile Include="$(BgiModelSource)%(BgiPaddleOcrModel.Identity)\*"
@@ -75,6 +85,7 @@
 			               PluginPath="Models\%(BgiAssetsModelFile.Identity)" />
 			<BgiPluginFile Include="@(BgiPluginContent->'%(FullPath)')"
 			               PluginPath="%(BgiPluginContent.Identity)" />
+			<BgiPluginFile Include="@(_BgiPrivateAssembly)" PluginPath="%(_BgiPrivateAssembly.Filename)%(_BgiPrivateAssembly.Extension)" />
 			<BgiPluginFile Include="$(_BgiStoreIcon)" PluginPath="icon.png" Condition="Exists('$(_BgiStoreIcon)')" />
 			<BgiPluginFile Include="$(_BgiStoreCover)" PluginPath="cover.png" Condition="Exists('$(_BgiStoreCover)')" />
 			<BgiPluginFile Include="$(TargetPath)" PluginPath="$(TargetFileName)" />

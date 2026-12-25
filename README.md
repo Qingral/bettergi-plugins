@@ -25,6 +25,14 @@ BetterGI 官方插件的开发仓库。插件机制的设计见主程序仓库�
 | `ppocr_v5_eslav` | PaddleOCR V5 斯拉夫语系 | PP-OCRv5 检测 + 俄语、乌克兰语、白俄罗斯语识别 |
 | `ppocr_v5_korean` | PaddleOCR V5 韩文 | PP-OCRv5 检测 + 韩文识别 |
 
+推理引擎插件不带模型，用另一个推理引擎运行主程序内置的 PP-OCRv6：
+
+| 插件标识 | 名称 | 说明 |
+| --- | --- | --- |
+| `simd_paddle_ocr` | SimdPaddleOCR | 用纯 C# 的 [SimdPaddleOCR](https://github.com/sdcb/SimdPaddleOCR) 推理，默认使用 CPU，可选 GPU（Vulkan，实验性），带插件设置界面 |
+
+`simd_paddle_ocr` 直接实现 `IOcrService`，检测参数与主程序的 `Det` 保持一致；主程序修改检测参数或内置模型时需要同步检查。推理库版本固定，升级前要与主程序对比识别结果。
+
 每个插件提供一个 OCR 模型实现，标识为 `<插件标识>.model`。在 BetterGI 的插件页安装并启用后，到“设置 → OCR 配置 → OCR 模型”中选择（插件详情页的“功能”中也能选）。
 
 ### 自动拾取
@@ -81,6 +89,7 @@ bettergi-plugins/
 | `BgiPluginId`、`BgiPluginName`、`Version`、`Description` | 写入 `plugin.json` |
 | `BgiPaddleOcrModel`、`BgiPaddleOcrFile` | 从 `BetterGI.Assets.Model` 包复制 PaddleOCR 模型目录、单个文件到插件目录 `Models/PaddleOCR/` |
 | `BgiAssetsModelFile` | 从 `BetterGI.Assets.Model` 包复制其他模型文件（路径相对 `Assets/Model`）到插件目录 `Models/`，如 `<BgiAssetsModelFile Include="Yap\model_training.onnx" />` |
+| `BgiPrivatePackage` | 主程序没有的 NuGet 包，包中的程序集放进插件目录根。间接依赖也要逐个列出，如 `<BgiPrivatePackage Include="Sdcb.SimdPaddleOCR" />`；包本身仍用 `PackageReference` 引用 |
 | `BgiPluginContent` | 插件自带的资源文件（路径相对工程目录），按相同的相对路径放进插件目录，如 `<BgiPluginContent Include="Assets\**\*.png" />` |
 | `BgiIncludeSharedSource` | 设为 `false` 时不编译 `src/Shared` 下的共享源码（目前只有 OCR 插件使用） |
 
