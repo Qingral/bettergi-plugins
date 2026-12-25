@@ -27,6 +27,14 @@ BetterGI 官方插件的开发仓库。插件机制的设计见主程序仓库�
 
 每个插件提供一个 OCR 模型实现，标识为 `<插件标识>.model`。在 BetterGI 的插件页安装并启用后，到“设置 → OCR 配置 → OCR 模型”中选择（插件详情页的“功能”中也能选）。
 
+### 自动拾取
+
+| 插件标识 | 名称 | 说明 |
+| --- | --- | --- |
+| `yap_pick` | Yap 拾取识别 | [Yap](https://github.com/Alex-Beng/Yap) 的拾取文字识别模型，只能识别部分文字，已知内容快且准 |
+
+实现标识为 `yap_pick.model`，实现主程序的可插拔能力 `IPickTextRecognizer`（拾取文字识别），主程序只内置使用全局 OCR 的 Paddle 实现。启用后在插件详情页的“功能 › 拾取文字识别”中选择“Yap”。
+
 ### 语言
 
 BetterGI 有两种相互独立的语言：
@@ -72,6 +80,7 @@ bettergi-plugins/
 | --- | --- |
 | `BgiPluginId`、`BgiPluginName`、`Version`、`Description` | 写入 `plugin.json` |
 | `BgiPaddleOcrModel`、`BgiPaddleOcrFile` | 从 `BetterGI.Assets.Model` 包复制 PaddleOCR 模型目录、单个文件到插件目录 `Models/PaddleOCR/` |
+| `BgiAssetsModelFile` | 从 `BetterGI.Assets.Model` 包复制其他模型文件（路径相对 `Assets/Model`）到插件目录 `Models/`，如 `<BgiAssetsModelFile Include="Yap\model_training.onnx" />` |
 | `BgiPluginContent` | 插件自带的资源文件（路径相对工程目录），按相同的相对路径放进插件目录，如 `<BgiPluginContent Include="Assets\**\*.png" />` |
 | `BgiIncludeSharedSource` | 设为 `false` 时不编译 `src/Shared` 下的共享源码（目前只有 OCR 插件使用） |
 

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<!-- 插件标识与名称，写入 plugin.json -->
+		<BgiPluginId>yap_pick</BgiPluginId>
+		<BgiPluginName>Yap 拾取识别</BgiPluginName>
+		<Version>1.0.0</Version>
+		<Description>自动拾取使用的 Yap 文字识别模型：只能识别部分文字，已知内容识别快且准，占用较高。</Description>
+		<!-- 不使用 OCR 插件的共享源码 -->
+		<BgiIncludeSharedSource>false</BgiIncludeSharedSource>
+	</PropertyGroup>
+
+	<!-- 需要的模型与字典，相对资源包的 Assets\Model -->
+	<ItemGroup>
+		<BgiAssetsModelFile Include="Yap\model_training.onnx" />
+		<BgiAssetsModelFile Include="Yap\index_2_word.json" />
+	</ItemGroup>
+
+</Project>

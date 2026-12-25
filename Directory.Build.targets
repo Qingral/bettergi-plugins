@@ -3,7 +3,7 @@
 		插件工程的公共构建步骤：
 		1. 引用 BetterGI 主程序工程（只用于编译，不复制主程序及其依赖）；
 		2. 共享 src\Shared 下的源码；
-		3. 从 BetterGI.Assets.Model 包取出工程声明的 PaddleOCR 模型；
+		3. 从 BetterGI.Assets.Model 包取出工程声明的 PaddleOCR 模型和其他模型文件；
 		4. 构建后生成插件目录 artifacts\plugins\<插件标识>\（含 plugin.json）和安装包 artifacts\<插件标识>-<版本>.zip，
 		   Debug 构建时再复制到主程序 Debug 输出的 Plugins 目录；
 		5. dotnet pack 生成 NuGet 包，插件文件放在包内 plugin\ 目录，包类型 BetterGIPlugin。
@@ -35,13 +35,15 @@
 		<PackageOutputPath>$(BgiArtifactsDir)</PackageOutputPath>
 		<NoWarn>$(NoWarn);NU5128</NoWarn>
 		<TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);BgiAddPluginToPackage</TargetsForTfmSpecificContentInPackage>
-		<BgiModelSource>$(PkgBetterGI_Assets_Model)\contentFiles\any\any\Assets\Model\PaddleOCR\</BgiModelSource>
+		<BgiAssetsModelSource>$(PkgBetterGI_Assets_Model)\contentFiles\any\any\Assets\Model\</BgiAssetsModelSource>
+		<BgiModelSource>$(BgiAssetsModelSource)PaddleOCR\</BgiModelSource>
 		<BgiStageDir>$(BgiArtifactsDir)plugins\$(BgiPluginId)\</BgiStageDir>
 	</PropertyGroup>
 
 	<!--
 		收集插件目录中的文件：
 		- 工程用 BgiPaddleOcrModel 声明模型目录，用 BgiPaddleOcrFile 声明单个模型文件；
+		- 工程用 BgiAssetsModelFile 声明资源包中的其他模型文件（路径相对资源包的 Assets\Model），放进插件目录的 Models\ 下；
 		- 工程用 BgiPluginContent 声明自带的资源文件（路径相对工程目录），按同样的相对路径放进插件目录；
 		- store\<插件标识>\ 下有 icon.png、cover.png 时放进插件目录根，供 BetterGI 的“已安装”离线显示。
 	-->
@@ -53,6 +55,9 @@
 		<Error Condition="'@(BgiPaddleOcrModel)' != '' And '$(PkgBetterGI_Assets_Model)' == ''" Text="没有找到 BetterGI.Assets.Model 包，请先还原。" />
 		<Error Condition="'@(BgiPaddleOcrModel)' != '' And !Exists('$(BgiModelSource)%(BgiPaddleOcrModel.Identity)')"
 		       Text="资源包中没有模型目录 %(BgiPaddleOcrModel.Identity)。" />
+		<Error Condition="'@(BgiAssetsModelFile)' != '' And '$(PkgBetterGI_Assets_Model)' == ''" Text="没有找到 BetterGI.Assets.Model 包，请先还原。" />
+		<Error Condition="'@(BgiAssetsModelFile)' != '' And !Exists('$(BgiAssetsModelSource)%(BgiAssetsModelFile.Identity)')"
+		       Text="资源包中没有模型文件 %(BgiAssetsModelFile.Identity)。" />
 		<ItemGroup>
 			<!-- 没有声明模型时批处理会生成一个空的条目，会把资源包根目录的文件都带进来，需要条件跳过 -->
 			<_BgiModelFile Include="$(BgiModelSource)%(BgiPaddleOcrModel.Identity)\*"
@@ -66,6 +71,8 @@
 			               PluginPath="Models\PaddleOCR\%(_BgiModelFile.ModelDirectory)\%(_BgiModelFile.Filename)%(_BgiModelFile.Extension)" />
 			<BgiPluginFile Include="@(_BgiExtraFile)"
 			               PluginPath="Models\PaddleOCR\%(_BgiExtraFile.RelativePath)" />
+			<BgiPluginFile Include="@(BgiAssetsModelFile->'$(BgiAssetsModelSource)%(Identity)')"
+			               PluginPath="Models\%(BgiAssetsModelFile.Identity)" />
 			<BgiPluginFile Include="@(BgiPluginContent->'%(FullPath)')"
 			               PluginPath="%(BgiPluginContent.Identity)" />
 			<BgiPluginFile Include="$(_BgiStoreIcon)" PluginPath="icon.png" Condition="Exists('$(_BgiStoreIcon)')" />

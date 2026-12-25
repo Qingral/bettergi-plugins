@@ -12,6 +12,10 @@
       "name": "传送"
     },
     {
+      "id": "auto_pick",
+      "name": "自动拾取"
+    },
+    {
       "id": "language",
       "name": "语言"
     },
@@ -28,6 +32,7 @@
     "ppocr_v4",
     "ppocr_v4_en",
     "experimental_teleport",
+    "yap_pick",
     "lang_it",
     "ncnn_models"
   ]

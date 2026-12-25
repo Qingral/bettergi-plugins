@@ -54,7 +54,7 @@ class Artwork:
     subtitle: str
     # 渐变起止颜色（左上 → 右下）
     colors: tuple[str, str]
-    # 图案：ocr、teleport、language、resource
+    # 图案：ocr、teleport、language、resource、pick
     motif: str
     # 图标上的主文字与角标文字（角标可为空）
     glyph: str
@@ -77,6 +77,8 @@ ARTWORKS: dict[str, Artwork] = {
                            ("#334155", "#0EA5E9"), "ocr", "V4", "EN"),
     "experimental_teleport": Artwork("实验传送", "传送 · 页面状态机 · 安全区拖动 · 滑块缩放",
                                      ("#7C3AED", "#C026D3"), "teleport", ""),
+    "yap_pick": Artwork("Yap 拾取识别", "自动拾取 · 专用文字识别模型 · 快且准",
+                        ("#0D9488", "#65A30D"), "pick", ""),
     "lang_it": Artwork("意大利语", "语言 · Italiano · 界面语言与游戏语言",
                        ("#047857", "#0F766E"), "language", "IT"),
     "ncnn_models": Artwork("ncnn 模型", "资源 · ncnn 推理后端的检测、识别与 YOLO 模型",
@@ -189,6 +191,27 @@ def draw_resource(layer: ImageDraw.ImageDraw, box: tuple[float, float, float, fl
         layer.polygon([(cx, cy - h), (cx + w, cy), (cx, cy + h), (cx - w, cy)], fill=white(alpha))
 
 
+def draw_pick(layer: ImageDraw.ImageDraw, box: tuple[float, float, float, float], unit: float,
+              font: ImageFont.FreeTypeFont) -> None:
+    """拾取图案：多行拾取选项，中间选中的一行更亮，左侧是拾取键 F。"""
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    row = h * 0.24
+    for i, (alpha, length) in enumerate(((0.3, 0.72), (0.92, 1.0), (0.3, 0.6))):
+        top = y0 + h * 0.06 + i * h * 0.32
+        left = x0 + w * 0.3
+        layer.rounded_rectangle([left, top, left + w * 0.7 * length, top + row], radius=row / 2, fill=white(alpha))
+        # 选项左端的物品图标
+        r = row * 0.28
+        cx, cy = left + row * 0.5, top + row / 2
+        layer.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(13, 148, 136, 255) if i == 1 else white(0.5))
+    # 选中行左侧的拾取键
+    top = y0 + h * 0.38
+    layer.rounded_rectangle([x0, top, x0 + row, top + row], radius=row * 0.22, fill=white(0.92))
+    layer.text((x0 + row / 2, top + row / 2), "F", font=font.font_variant(size=round(row * 0.72)),
+               fill=(13, 148, 136, 255), anchor="mm")
+
+
 def draw_motif(layer: ImageDraw.ImageDraw, art: Artwork, box: tuple[float, float, float, float], unit: float,
                font: ImageFont.FreeTypeFont) -> None:
     """按插件类别绘制图案。"""
@@ -200,6 +223,8 @@ def draw_motif(layer: ImageDraw.ImageDraw, art: Artwork, box: tuple[float, float
         draw_language(layer, box, unit, art.glyph, font)
     elif art.motif == "resource":
         draw_resource(layer, box, unit)
+    elif art.motif == "pick":
+        draw_pick(layer, box, unit, font)
 
 
 def background(size: tuple[int, int], art: Artwork) -> Image.Image:
@@ -278,7 +303,7 @@ def make_icon(art: Artwork) -> Image.Image:
     draw = ImageDraw.Draw(layer)
     unit = SCALE * 3
 
-    if art.motif in ("teleport", "resource"):
+    if art.motif in ("teleport", "resource", "pick"):
         pad = side * 0.2
         draw_motif(draw, art, (pad, pad, side - pad, side - pad), unit, load_font(FONT_CANDIDATES, round(side * 0.2)))
         if art.glyph:
